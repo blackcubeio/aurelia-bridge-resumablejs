@@ -39,7 +39,6 @@ export class BleetUploadCustomAttribute {
     private previewTemplate: HTMLTemplateElement | null = null;
     private handledFiles: UploadedFile[] = [];
     private parentForm: HTMLFormElement | null = null;
-    private csrfToken: { name: string; value: string } | null = null;
 
     public constructor(
         private readonly logger: ILogger = resolve(ILogger).scopeTo('bleet-upload'),
@@ -63,7 +62,6 @@ export class BleetUploadCustomAttribute {
             this.logger.warn('Missing endpoint or dropzone');
         } else if (this.element.hasAttribute('data-disabled') === false) {
             this.parentForm = this.element.closest('form');
-            this.extractCsrfToken();
             this.initResumable();
             this.setFiles(this.hiddenInput?.value || '');
         }
@@ -71,6 +69,7 @@ export class BleetUploadCustomAttribute {
 
     public detaching(): void {
         if (this.resumable && this.dropzone) {
+            this.resumable.unAssignDrop(this.dropzone);
             this.dropzone.removeEventListener('dragover', this.onDragEnter);
             this.dropzone.removeEventListener('dragenter', this.onDragEnter);
             this.dropzone.removeEventListener('dragleave', this.onDragLeave);
@@ -78,14 +77,17 @@ export class BleetUploadCustomAttribute {
         }
     }
 
-    private extractCsrfToken(): void {
+    /**
+     * CSRF header read from the _csrf input of the form at each request (chunk, delete): a token renewed by the page
+     * is the one sent.
+     */
+    private csrfHeaders(): Record<string, string> {
+        const headers: Record<string, string> = {};
         const csrfInput = this.parentForm?.querySelector('input[name=_csrf]') as HTMLInputElement | null;
         if (csrfInput) {
-            this.csrfToken = {
-                name: csrfInput.name,
-                value: csrfInput.value
-            };
+            headers['X-CSRF-Token'] = csrfInput.value;
         }
+        return headers;
     }
 
     private initResumable(): void {
@@ -100,16 +102,14 @@ export class BleetUploadCustomAttribute {
         if (this.accept) {
             const fileTypes = this.accept.split(/\s*,\s*/).filter(v => v.trim() !== '');
             resumableConfig.fileType = fileTypes;
-            resumableConfig.fileTypeErrorCallback = (file: Resumable.ResumableFile) => {
-                this.showErrorToast(this.typeError, file.fileName, fileTypes.map(t => t.toUpperCase()).join(', '));
+            // Resumable gives the raw File here (name), a ResumableFile elsewhere (fileName)
+            resumableConfig.fileTypeErrorCallback = (file: Resumable.ResumableFile | File) => {
+                const name = 'fileName' in file ? file.fileName : file.name;
+                this.showErrorToast(this.typeError, name, fileTypes.map(t => t.toUpperCase()).join(', '));
             };
         }
 
-        if (this.csrfToken) {
-            resumableConfig.headers = {
-                'X-CSRF-Token': this.csrfToken.value
-            };
-        }
+        resumableConfig.headers = () => this.csrfHeaders();
 
         this.resumable = new Resumable(resumableConfig);
 
@@ -211,9 +211,7 @@ export class BleetUploadCustomAttribute {
         if (deleteUrl) {
             this.p.window.fetch(deleteUrl, {
                 method: 'DELETE',
-                headers: this.csrfToken ? {
-                    'X-CSRF-Token': this.csrfToken.value
-                } : {}
+                headers: this.csrfHeaders()
             }).catch(e => this.logger.error('Delete failed', e));
         }
     }
@@ -362,6 +360,8 @@ export class BleetUploadCustomAttribute {
             } else {
                 this.appendFile(finalName, file);
             }
+            // done with Resumable: the same file dropped again is uploaded again instead of being skipped silently
+            this.resumable?.removeFile(file);
         } catch (e: unknown) {
             this.logger.error('Failed to parse server response', e);
             this.showErrorToast(this.responseError);

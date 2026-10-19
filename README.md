@@ -90,11 +90,13 @@ The kit and the bridge write no text: without a text, the error is only logged.
 
 Behavior:
 
-- A dropped or picked file is uploaded at once; the CSRF token of the enclosing form (`_csrf`) is sent as
-  `X-CSRF-Token`.
+- A dropped or picked file is uploaded at once; the CSRF token of the enclosing form (`_csrf`) is read at each
+  request (chunk, delete) and sent as `X-CSRF-Token`.
+- Once uploaded, the file leaves Resumable: the same file dropped again is uploaded again.
+- A file refused for its type gives the `type-error` toast with its name.
 - Single mode: a new file replaces the current one, and the previous temporary file is deleted on the server.
 - Remove: the file leaves the list and the value; a temporary file (`@bltmp/…`) is deleted on the server.
-- An element with `data-disabled` is left inert.
+- An element with `data-disabled` is left inert. Detaching removes the drop listeners of Resumable too.
 
 ## License
 
