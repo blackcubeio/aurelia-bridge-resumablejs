@@ -1,0 +1,39 @@
+{
+    "name": "@blackcube/aurelia-bridge-resumablejs",
+    "version": "1.0.0",
+    "description": "Blackcube Aurelia 2 bridge for Resumable.js: the bleet-upload attribute, server side in blackcube/yii-resumable",
+    "author": "Philippe Gaultier <philippe@blackcube.io>",
+    "license": "BSD-3-Clause",
+    "type": "module",
+    "module": "./dist/index.es.js",
+    "types": "./dist/types/index.d.ts",
+    "exports": {
+        ".": {
+            "types": "./dist/types/index.d.ts",
+            "import": "./dist/index.es.js"
+        }
+    },
+    "files": [
+        "dist"
+    ],
+    "devDependencies": {
+        "@aurelia/vite-plugin": "^2.0.0-rc.2",
+        "@types/node": "^22.10.2",
+        "aurelia": "^2.0.0-rc.2",
+        "resumablejs": "^1.1.0",
+        "rimraf": "^6.1.2",
+        "typescript": "~6.0.2",
+        "vite": "^8.3.4"
+    },
+    "peerDependencies": {
+        "@blackcube/aurelia-kit": "^1.0.0",
+        "aurelia": "^2.0.0-rc.2",
+        "resumablejs": "^1.1.0"
+    },
+    "scripts": {
+        "clean": "rimraf ./dist",
+        "build": "vite build && tsc --emitDeclarationOnly",
+        "prebuild": "npm run clean",
+        "build:watch": "vite build --watch"
+    }
+}
