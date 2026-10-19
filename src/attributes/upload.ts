@@ -1,6 +1,6 @@
-import {customAttribute, bindable, ILogger, INode, IEventAggregator, IPlatform, resolve} from "aurelia";
+import {customAttribute, bindable, IDisposable, ILogger, INode, IEventAggregator, IPlatform, resolve} from "aurelia";
 import Resumable from "resumablejs";
-import {Channels, IToaster, setState, ToasterAction, UiColor, UiToastIcon} from '@blackcube/aurelia-kit';
+import {Channels, IToaster, IUpload, setState, ToasterAction, UiColor, UiToastIcon, UploadAction} from '@blackcube/aurelia-kit';
 
 /**
  * File handled by the attribute
@@ -15,11 +15,13 @@ interface UploadedFile {
 
 /**
  * Resumable.js upload on the markup rendered by the PHP Upload widget (blackcube/bleet);
- * the server side is blackcube/resumable.
+ * the server side is blackcube/resumable. UploadAction.Reset on Channels.Upload (for its id, or without id) and the
+ * reset of the enclosing form empty it, without deleting anything on the server.
  */
 @customAttribute({ name: 'bleet-upload', defaultProperty: 'endpoint' })
 export class BleetUploadCustomAttribute {
     @bindable endpoint: string = '';
+    @bindable() id: string = '';
     @bindable() previewEndpoint: string = '';
     @bindable() deleteEndpoint: string = '';
     @bindable() accept: string = '';
@@ -39,7 +41,7 @@ export class BleetUploadCustomAttribute {
     private previewTemplate: HTMLTemplateElement | null = null;
     private handledFiles: UploadedFile[] = [];
     private parentForm: HTMLFormElement | null = null;
-    private csrfToken: { name: string; value: string } | null = null;
+    private disposable?: IDisposable;
 
     public constructor(
         private readonly logger: ILogger = resolve(ILogger).scopeTo('bleet-upload'),
@@ -63,14 +65,18 @@ export class BleetUploadCustomAttribute {
             this.logger.warn('Missing endpoint or dropzone');
         } else if (this.element.hasAttribute('data-disabled') === false) {
             this.parentForm = this.element.closest('form');
-            this.extractCsrfToken();
             this.initResumable();
             this.setFiles(this.hiddenInput?.value || '');
+            this.disposable = this.ea.subscribe(Channels.Upload, this.onUploadEvent);
+            this.parentForm?.addEventListener('reset', this.onFormReset);
         }
     }
 
     public detaching(): void {
+        this.disposable?.dispose();
+        this.parentForm?.removeEventListener('reset', this.onFormReset);
         if (this.resumable && this.dropzone) {
+            this.resumable.unAssignDrop(this.dropzone);
             this.dropzone.removeEventListener('dragover', this.onDragEnter);
             this.dropzone.removeEventListener('dragenter', this.onDragEnter);
             this.dropzone.removeEventListener('dragleave', this.onDragLeave);
@@ -78,16 +84,22 @@ export class BleetUploadCustomAttribute {
         }
     }
 
-    private extractCsrfToken(): void {
+    /**
+     * CSRF header read from the _csrf input of the form at each request (chunk, delete): a token renewed by the page
+     * is the one sent.
+     */
+    private csrfHeaders(): Record<string, string> {
+        const headers: Record<string, string> = {};
         const csrfInput = this.parentForm?.querySelector('input[name=_csrf]') as HTMLInputElement | null;
         if (csrfInput) {
-            this.csrfToken = {
-                name: csrfInput.name,
-                value: csrfInput.value
-            };
+            headers['X-CSRF-Token'] = csrfInput.value;
         }
+        return headers;
     }
 
+    /**
+     * The type error callback receives the raw File (name), the other callbacks a ResumableFile (fileName).
+     */
     private initResumable(): void {
         const resumableConfig: Resumable.ConfigurationHash = {
             target: this.endpoint,
@@ -100,16 +112,13 @@ export class BleetUploadCustomAttribute {
         if (this.accept) {
             const fileTypes = this.accept.split(/\s*,\s*/).filter(v => v.trim() !== '');
             resumableConfig.fileType = fileTypes;
-            resumableConfig.fileTypeErrorCallback = (file: Resumable.ResumableFile) => {
-                this.showErrorToast(this.typeError, file.fileName, fileTypes.map(t => t.toUpperCase()).join(', '));
+            resumableConfig.fileTypeErrorCallback = (file: Resumable.ResumableFile | File) => {
+                const name = 'fileName' in file ? file.fileName : file.name;
+                this.showErrorToast(this.typeError, name, fileTypes.map(t => t.toUpperCase()).join(', '));
             };
         }
 
-        if (this.csrfToken) {
-            resumableConfig.headers = {
-                'X-CSRF-Token': this.csrfToken.value
-            };
-        }
+        resumableConfig.headers = () => this.csrfHeaders();
 
         this.resumable = new Resumable(resumableConfig);
 
@@ -211,9 +220,7 @@ export class BleetUploadCustomAttribute {
         if (deleteUrl) {
             this.p.window.fetch(deleteUrl, {
                 method: 'DELETE',
-                headers: this.csrfToken ? {
-                    'X-CSRF-Token': this.csrfToken.value
-                } : {}
+                headers: this.csrfHeaders()
             }).catch(e => this.logger.error('Delete failed', e));
         }
     }
@@ -346,6 +353,10 @@ export class BleetUploadCustomAttribute {
         this.resumable?.upload();
     };
 
+    /**
+     * Once uploaded, the file leaves Resumable: the same file dropped again is uploaded again instead of being skipped
+     * silently.
+     */
     private onFileSuccess = (file: Resumable.ResumableFile, serverMessage: string): void => {
         this.logger.debug('onFileSuccess', file.fileName, serverMessage);
 
@@ -362,11 +373,37 @@ export class BleetUploadCustomAttribute {
             } else {
                 this.appendFile(finalName, file);
             }
+            this.resumable?.removeFile(file);
         } catch (e: unknown) {
             this.logger.error('Failed to parse server response', e);
             this.showErrorToast(this.responseError);
         }
     };
+
+    private onUploadEvent = (data: IUpload): void => {
+        if (data.action === UploadAction.Reset && (data.id === undefined || data.id === this.id)) {
+            this.reset();
+        }
+    };
+
+    private onFormReset = (): void => {
+        this.reset();
+    };
+
+    /**
+     * Empties the list, the value (change dispatched) and Resumable; the temporary files stay on the server (a
+     * posted form has used them).
+     */
+    private reset(): void {
+        this.handledFiles.forEach((handledFile) => {
+            if (handledFile.file && this.resumable) {
+                this.resumable.removeFile(handledFile.file);
+            }
+        });
+        this.handledFiles = [];
+        this.renderFileList();
+        this.updateHiddenInput();
+    }
 
     private onFileError = (file: Resumable.ResumableFile, message: string): void => {
         this.logger.error('onFileError', file.fileName, message);
