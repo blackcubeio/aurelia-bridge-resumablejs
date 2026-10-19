@@ -97,6 +97,9 @@ export class BleetUploadCustomAttribute {
         return headers;
     }
 
+    /**
+     * The type error callback receives the raw File (name), the other callbacks a ResumableFile (fileName).
+     */
     private initResumable(): void {
         const resumableConfig: Resumable.ConfigurationHash = {
             target: this.endpoint,
@@ -109,7 +112,6 @@ export class BleetUploadCustomAttribute {
         if (this.accept) {
             const fileTypes = this.accept.split(/\s*,\s*/).filter(v => v.trim() !== '');
             resumableConfig.fileType = fileTypes;
-            // Resumable gives the raw File here (name), a ResumableFile elsewhere (fileName)
             resumableConfig.fileTypeErrorCallback = (file: Resumable.ResumableFile | File) => {
                 const name = 'fileName' in file ? file.fileName : file.name;
                 this.showErrorToast(this.typeError, name, fileTypes.map(t => t.toUpperCase()).join(', '));
@@ -351,6 +353,10 @@ export class BleetUploadCustomAttribute {
         this.resumable?.upload();
     };
 
+    /**
+     * Once uploaded, the file leaves Resumable: the same file dropped again is uploaded again instead of being skipped
+     * silently.
+     */
     private onFileSuccess = (file: Resumable.ResumableFile, serverMessage: string): void => {
         this.logger.debug('onFileSuccess', file.fileName, serverMessage);
 
@@ -367,7 +373,6 @@ export class BleetUploadCustomAttribute {
             } else {
                 this.appendFile(finalName, file);
             }
-            // done with Resumable: the same file dropped again is uploaded again instead of being skipped silently
             this.resumable?.removeFile(file);
         } catch (e: unknown) {
             this.logger.error('Failed to parse server response', e);
