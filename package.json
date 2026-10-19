@@ -1,7 +1,7 @@
 {
     "name": "@blackcube/aurelia-bridge-resumablejs",
     "version": "1.0.0",
-    "description": "Blackcube Aurelia 2 bridge for Resumable.js: the bleet-upload attribute, server side in blackcube/yii-resumable",
+    "description": "Blackcube Aurelia 2 bridge for Resumable.js: the bleet-upload attribute, server side in blackcube/resumable",
     "author": "Philippe Gaultier <philippe@blackcube.io>",
     "license": "BSD-3-Clause",
     "type": "module",

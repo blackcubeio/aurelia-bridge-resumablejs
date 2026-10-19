@@ -1,7 +1,7 @@
 # @blackcube/aurelia-bridge-resumablejs
 
 Aurelia 2 bridge for [Resumable.js](https://github.com/23/resumable.js): the `bleet-upload` attribute that drives
-the `Upload` widget of `blackcube/bleet`. Files are sent in chunks to the actions of **`blackcube/yii-resumable`**,
+the `Upload` widget of `blackcube/bleet`. Files are sent in chunks to the actions of **`blackcube/resumable`**,
 its server side.
 
 Another upload bridge (tus…) registers the same `bleet-upload` attribute with the same markup: the application
@@ -11,7 +11,7 @@ registers one bridge, the PHP widget does not change.
 
 ```bash
 npm install @blackcube/aurelia-bridge-resumablejs resumablejs
-composer require blackcube/yii-resumable
+composer require blackcube/resumable
 ```
 
 Peer dependencies: `aurelia` `^2.0.0-rc.2`, `@blackcube/aurelia-kit` `^1.0.0` (error toasts), `resumablejs` `^1.1.0`.
@@ -28,7 +28,7 @@ au.register(BleetConfiguration, ResumableConfiguration);
 au.enhance({ host: document.body, component: {} });
 ```
 
-## Server side: `blackcube/yii-resumable`
+## Server side: `blackcube/resumable`
 
 The three actions the attribute calls, routed by the application:
 

@@ -15,7 +15,7 @@ interface UploadedFile {
 
 /**
  * Resumable.js upload on the markup rendered by the PHP Upload widget (blackcube/bleet);
- * the server side is blackcube/yii-resumable.
+ * the server side is blackcube/resumable.
  */
 @customAttribute({ name: 'bleet-upload', defaultProperty: 'endpoint' })
 export class BleetUploadCustomAttribute {
