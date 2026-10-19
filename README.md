@@ -97,6 +97,13 @@ Behavior:
 - Single mode: a new file replaces the current one, and the previous temporary file is deleted on the server.
 - Remove: the file leaves the list and the value; a temporary file (`@bltmp/…`) is deleted on the server.
 - An element with `data-disabled` is left inert. Detaching removes the drop listeners of Resumable too.
+- Reset: `UploadAction.Reset` on `Channels.Upload` (`@blackcube/aurelia-kit`) for the `id` of the field (option `id`,
+  written by the PHP widget from the field id), or without id for every upload, and the `reset` of the enclosing form
+  empty the list and the value (`change` dispatched); the temporary files stay on the server.
+
+```typescript
+resolve(IEventAggregator).publish(Channels.Upload, <IUpload>{ action: UploadAction.Reset, id: 'document-file' });
+```
 
 ## License
 
