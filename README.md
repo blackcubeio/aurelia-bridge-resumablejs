@@ -14,7 +14,7 @@ npm install @blackcube/aurelia-bridge-resumablejs resumablejs
 composer require blackcube/resumable
 ```
 
-Peer dependencies: `aurelia` `^2.0.0-rc.2`, `@blackcube/aurelia-kit` `^1.0.0` (error toasts), `resumablejs` `^1.1.0`.
+Peer dependencies: `aurelia` `^2.0.0-rc.2`, `@blackcube/aurelia-kit` `^1.0.0-rc1` (error toasts), `resumablejs` `^1.1.0`.
 
 ## Configuration
 
