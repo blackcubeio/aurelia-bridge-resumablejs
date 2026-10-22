@@ -43,6 +43,9 @@ The three actions the attribute calls, routed by the application:
 An uploaded file is named `@bltmp/<finalFilename>` (the temporary store of `blackcube/fileprovider`): that is the
 value the form posts; the application moves it to its final place.
 
+On NestJS, `@blackcube/nestjs-resumablejs` gives the same answers from its `ResumableService` (`handleTestChunk`,
+`handleUploadChunk`, `deleteTmpFile`); the routes are the application's.
+
 ## `bleet-upload`
 
 Markup rendered by `Bleet::upload()` (`blackcube/bleet`):
@@ -107,6 +110,41 @@ Behavior:
 ```typescript
 resolve(IEventAggregator).publish(Channels.Upload, <IUpload>{ action: UploadAction.Reset, id: 'document-file' });
 ```
+
+## `AbstractUpload` (SPA)
+
+For a SPA, where the application renders its own markup: the behavior of `bleet-upload` without markup — the attribute
+itself extends it. The application's element extends `AbstractUpload` and gives its template; `files` is bound both
+ways with the page.
+
+```typescript
+@customElement('app-upload')
+export class AppUpload extends AbstractUpload {}
+```
+
+```html
+<template>
+    <div ref="dropzone" class="… border-primary-300" data-upload-show="border-primary-600" data-upload-hide="border-primary-300">
+        … <button type="button" ref="browseButton">…</button>
+    </div>
+    <div repeat.for="file of files">
+        ${file.originalName} <button type="button" click.trigger="onClickRemove($event, file)">…</button>
+    </div>
+</template>
+```
+
+```html
+<app-upload files.two-way="uploaded" endpoint="/api/uploads" delete-endpoint="/api/uploads/__name__" accept="pdf"></app-upload>
+```
+
+| `AbstractUpload` | Meaning |
+|---|---|
+| the options of `bleet-upload` | bindables, the same names and meanings (`max-files` aside) |
+| `files` | two-way: `IUploadFile[]`, `{ path, originalName }` — the path `@bltmp/<finalFilename>` once uploaded |
+| `dropzone`, `browseButton` | the drop zone and the browse button of the template (`ref`) |
+| `onClickRemove(event, file)` | removes a file (its button): out of `files`, and deleted on the server while temporary |
+
+The behavior is the attribute's: the headers, the replacement in single mode, the deletions, the reset, the toasts.
 
 ## License
 
