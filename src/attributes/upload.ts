@@ -1,5 +1,6 @@
 import {customAttribute, bindable, IDisposable, ILogger, INode, IEventAggregator, IPlatform, resolve} from "aurelia";
 import Resumable from "resumablejs";
+import {IApiService} from '@blackcube/aurelia-api';
 import {Channels, IToaster, IUpload, setState, ToasterAction, UiColor, UiToastIcon, UploadAction} from '@blackcube/aurelia-kit';
 
 /**
@@ -42,12 +43,14 @@ export class BleetUploadCustomAttribute {
     private handledFiles: UploadedFile[] = [];
     private parentForm: HTMLFormElement | null = null;
     private disposable?: IDisposable;
+    private headers: Record<string, string> = {};
 
     public constructor(
         private readonly logger: ILogger = resolve(ILogger).scopeTo('bleet-upload'),
         private readonly element: HTMLElement = resolve(INode) as HTMLElement,
         private readonly ea: IEventAggregator = resolve(IEventAggregator),
         private readonly p: IPlatform = resolve(IPlatform),
+        private readonly apiService: IApiService = resolve(IApiService),
     ) {
         this.logger.trace('constructor');
     }
@@ -85,16 +88,15 @@ export class BleetUploadCustomAttribute {
     }
 
     /**
-     * CSRF header read from the _csrf input of the form at each request (chunk, delete): a token renewed by the page
-     * is the one sent.
+     * The headers of a request (chunk, delete): those of @blackcube/aurelia-api — its CSRF meta and the codecs of the
+     * application (Authorization…) — and the CSRF of the _csrf input of the form, read at each request: a token
+     * renewed by the page is the one sent.
      */
-    private csrfHeaders(): Record<string, string> {
-        const headers: Record<string, string> = {};
-        const csrfInput = this.parentForm?.querySelector('input[name=_csrf]') as HTMLInputElement | null;
-        if (csrfInput) {
-            headers['X-CSRF-Token'] = csrfInput.value;
-        }
-        return headers;
+    private encodeHeaders(): Promise<Record<string, string>> {
+        return this.apiService.encodeHeaders().then((headers) => {
+            const csrfInput = this.parentForm?.querySelector('input[name=_csrf]') as HTMLInputElement | null;
+            return csrfInput ? { ...headers, 'X-CSRF-Token': csrfInput.value } : headers;
+        });
     }
 
     /**
@@ -118,7 +120,7 @@ export class BleetUploadCustomAttribute {
             };
         }
 
-        resumableConfig.headers = () => this.csrfHeaders();
+        resumableConfig.headers = () => this.headers;
 
         this.resumable = new Resumable(resumableConfig);
 
@@ -218,10 +220,9 @@ export class BleetUploadCustomAttribute {
     private deleteFileOnServer(name: string): void {
         const deleteUrl = name && name.startsWith('@bltmp/') ? this.generateDeleteUrl(name) : '';
         if (deleteUrl) {
-            this.p.window.fetch(deleteUrl, {
-                method: 'DELETE',
-                headers: this.csrfHeaders()
-            }).catch(e => this.logger.error('Delete failed', e));
+            this.encodeHeaders()
+                .then((headers) => this.p.window.fetch(deleteUrl, { method: 'DELETE', headers }))
+                .catch(e => this.logger.error('Delete failed', e));
         }
     }
 
@@ -348,9 +349,15 @@ export class BleetUploadCustomAttribute {
         }
     };
 
-    private onFileAdded = (file: Resumable.ResumableFile, event: DragEvent): void => {
+    /**
+     * A file added leaves once the headers are encoded: Resumable reads them again at each chunk.
+     */
+    private onFileAdded = (file: Resumable.ResumableFile, event: DragEvent): Promise<void> => {
         this.logger.debug('onFileAdded', file.fileName);
-        this.resumable?.upload();
+        return this.encodeHeaders().then((headers) => {
+            this.headers = headers;
+            this.resumable?.upload();
+        });
     };
 
     /**

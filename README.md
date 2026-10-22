@@ -14,7 +14,8 @@ npm install @blackcube/aurelia-bridge-resumablejs resumablejs
 composer require blackcube/resumable
 ```
 
-Peer dependencies: `aurelia` `^2.0.0-rc.2`, `@blackcube/aurelia-kit` `^1.0.0-rc1` (error toasts), `resumablejs` `^1.1.0`.
+Peer dependencies: `aurelia` `^2.0.0-rc.2`, `@blackcube/aurelia-kit` `^1.0.0-rc1` (error toasts),
+`@blackcube/aurelia-api` `^1.0.0-rc2` (the headers of the requests, `encodeHeaders()`), `resumablejs` `^1.1.0`.
 
 ## Configuration
 
@@ -90,8 +91,10 @@ The kit and the bridge write no text: without a text, the error is only logged.
 
 Behavior:
 
-- A dropped or picked file is uploaded at once; the CSRF token of the enclosing form (`_csrf`) is read at each
-  request (chunk, delete) and sent as `X-CSRF-Token`.
+- A dropped or picked file is uploaded at once. Each request (chunk, delete) carries the headers of
+  `@blackcube/aurelia-api` — `IApiService.encodeHeaders()`: its CSRF meta and the codecs of the application, such as
+  an `Authorization` — and the CSRF token of the enclosing form (`_csrf`), read at each request and sent as
+  `X-CSRF-Token`. A PHP page without codec sends the same headers as before.
 - Once uploaded, the file leaves Resumable: the same file dropped again is uploaded again.
 - A file refused for its type gives the `type-error` toast with its name.
 - Single mode: a new file replaces the current one, and the previous temporary file is deleted on the server.
