@@ -23,7 +23,7 @@ export default defineConfig({
         },
         rollupOptions: {
             external: (id: string): boolean => {
-                return id === 'aurelia' || id.startsWith('@aurelia/') || id === '@blackcube/aurelia-kit' || id === 'resumablejs';
+                return id === 'aurelia' || id.startsWith('@aurelia/') || id === '@blackcube/aurelia-api' || id === '@blackcube/aurelia-kit' || id === 'resumablejs';
             },
         },
     },
