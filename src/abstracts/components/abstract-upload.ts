@@ -1,7 +1,7 @@
 import { bindable, BindingMode, IDisposable, IEventAggregator, ILogger, INode, IPlatform, resolve } from 'aurelia';
 import Resumable from 'resumablejs';
 import { IApiService } from '@blackcube/aurelia-api';
-import { Channels, IToaster, IUpload, setState, ToasterAction, UiColor, UiToastIcon, UploadAction } from '@blackcube/aurelia-kit';
+import { Channels, IToaster, IUpload, setState, ToasterAction, UiLevel, UiToastIcon, UploadAction } from '@blackcube/aurelia-kit';
 
 /**
  * A file of the upload: its path (@bltmp/<name> once uploaded, the stored path otherwise) and the name it had.
@@ -193,7 +193,7 @@ export abstract class AbstractUpload {
                 toast: {
                     id: `upload-error-${Date.now()}`,
                     duration: 5000,
-                    color: UiColor.Danger,
+                    level: UiLevel.Danger,
                     icon: UiToastIcon.Danger,
                     title: this.errorTitle,
                     content: text.replace('{name}', name).replace('{types}', types)
