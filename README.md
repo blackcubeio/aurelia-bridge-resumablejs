@@ -1,10 +1,10 @@
 # @blackcube/aurelia-bridge-resumablejs
 
-Aurelia 2 bridge for [Resumable.js](https://github.com/23/resumable.js): the `bleet-upload` attribute that drives
+Aurelia 2 bridge for [Resumable.js](https://github.com/23/resumable.js): the `blak-upload` attribute that drives
 the `Upload` widget of `blackcube/bleet`. Files are sent in chunks to the actions of **`blackcube/resumable`**,
 its server side.
 
-Another upload bridge (tus…) registers the same `bleet-upload` attribute with the same markup: the application
+Another upload bridge (tus…) registers the same `blak-upload` attribute with the same markup: the application
 registers one bridge, the PHP widget does not change.
 
 ## Installation
@@ -21,11 +21,11 @@ Peer dependencies: `aurelia` `^2.0.0-rc.2`, `@blackcube/aurelia-kit` `^1.0.0-rc1
 
 ```typescript
 import Aurelia from 'aurelia';
-import { BleetConfiguration } from '@blackcube/aurelia-kit';
+import { BlakConfiguration } from '@blackcube/aurelia-kit';
 import { ResumableConfiguration } from '@blackcube/aurelia-bridge-resumablejs';
 
 const au = new Aurelia();
-au.register(BleetConfiguration, ResumableConfiguration);
+au.register(BlakConfiguration, ResumableConfiguration);
 au.enhance({ host: document.body, component: {} });
 ```
 
@@ -46,12 +46,12 @@ value the form posts; the application moves it to its final place.
 On NestJS, `@blackcube/nestjs-resumablejs` gives the same answers from its `ResumableService` (`handleTestChunk`,
 `handleUploadChunk`, `deleteTmpFile`); the routes are the application's.
 
-## `bleet-upload`
+## `blak-upload`
 
 Markup rendered by `Bleet::upload()` (`blackcube/bleet`):
 
 ```html
-<div bleet-upload="endpoint: /upload; preview-endpoint: /upload/preview?name=__name__; delete-endpoint: /upload/delete?name=__name__; multiple.bind: false; accept: jpg,png; type-error: …; upload-error: …; response-error: …; error-title: …">
+<div blak-upload="endpoint: /upload; preview-endpoint: /upload/preview?name=__name__; delete-endpoint: /upload/delete?name=__name__; multiple.bind: false; accept: jpg,png; type-error: …; upload-error: …; response-error: …; error-title: …">
     <div data-upload="dropzone" data-upload-show="border-primary-600 bg-primary-50" data-upload-hide="">
         … <button type="button" data-upload="browse">…</button>
     </div>
@@ -113,7 +113,7 @@ resolve(IEventAggregator).publish(Channels.Upload, <IUpload>{ action: UploadActi
 
 ## `AbstractUpload` (SPA)
 
-For a SPA, where the application renders its own markup: the behavior of `bleet-upload` without markup — the attribute
+For a SPA, where the application renders its own markup: the behavior of `blak-upload` without markup — the attribute
 itself extends it. The application's element extends `AbstractUpload` and gives its template; `files` is bound both
 ways with the page.
 
@@ -139,7 +139,7 @@ export class AppUpload extends AbstractUpload {}
 
 | `AbstractUpload` | Meaning |
 |---|---|
-| the options of `bleet-upload` | bindables, the same names and meanings (`max-files` aside) |
+| the options of `blak-upload` | bindables, the same names and meanings (`max-files` aside) |
 | `files` | two-way: `IUploadFile[]`, `{ path, originalName }` — the path `@bltmp/<finalFilename>` once uploaded |
 | `dropzone`, `browseButton` | the drop zone and the browse button of the template (`ref`) |
 | `onClickRemove(event, file)` | removes a file (its button): out of `files`, and deleted on the server while temporary |
