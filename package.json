@@ -4,6 +4,14 @@
     "description": "Blackcube Aurelia 2 bridge for Resumable.js: the blak-upload attribute, server side in blackcube/resumable",
     "author": "Philippe Gaultier <philippe@blackcube.io>",
     "license": "BSD-3-Clause",
+    "homepage": "https://github.com/blackcubeio/aurelia-bridge-resumablejs",
+    "repository": {
+        "type": "git",
+        "url": "git+https://github.com/blackcubeio/aurelia-bridge-resumablejs.git"
+    },
+    "bugs": {
+        "url": "https://github.com/blackcubeio/aurelia-bridge-resumablejs/issues"
+    },
     "type": "module",
     "module": "./dist/index.es.js",
     "types": "./dist/types/index.d.ts",
@@ -14,7 +22,10 @@
         }
     },
     "files": [
-        "dist"
+        "dist",
+        "docs",
+        "llm-doc",
+        "CHANGELOG.md"
     ],
     "devDependencies": {
         "@aurelia/vite-plugin": "^2.0.0-rc.2",
@@ -29,8 +40,8 @@
         "vitest": "^5.1.2"
     },
     "peerDependencies": {
-        "@blackcube/aurelia-api": "^1.0.0-rc2",
-        "@blackcube/aurelia-kit": "^1.0.0-rc6",
+        "@blackcube/aurelia-api": "^1.0.0",
+        "@blackcube/aurelia-kit": "^1.0.0",
         "aurelia": "^2.0.0-rc.2",
         "resumablejs": "^1.1.0"
     },
