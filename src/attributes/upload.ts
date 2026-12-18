@@ -1,4 +1,4 @@
-import {customAttribute, bindable} from "aurelia";
+import {customAttribute} from "aurelia";
 import {AbstractUpload, IUploadFile} from '../abstracts/components';
 
 /**
@@ -9,8 +9,6 @@ import {AbstractUpload, IUploadFile} from '../abstracts/components';
  */
 @customAttribute({ name: 'blak-upload', defaultProperty: 'endpoint' })
 export class BlakUploadCustomAttribute extends AbstractUpload {
-    @bindable() maxFiles: number = 1;
-
     private fileList: HTMLElement | null = null;
     private hiddenInput: HTMLInputElement | null = null;
     private previewTemplate: HTMLTemplateElement | null = null;
