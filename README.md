@@ -76,11 +76,16 @@ Markup rendered by `Bleet::upload()` (`blackcube/bleet`):
 | `preview-endpoint`, `delete-endpoint` | URLs with `__name__`, replaced by the URL-encoded file name |
 | `accept` | accepted extensions, comma separated |
 | `multiple` | `true` appends files, `false` replaces the current one |
-| `max-files`, `chunk-size` | Resumable.js limits (chunk size in bytes, default 512 KB) |
+| `max-files` | with `multiple`, the most files of the field (default: no limit); a file beyond is refused |
+| `chunk-size` | size of a chunk in bytes (default 512 KB) |
 | `type-error` | toast text for a refused type; `{name}` and `{types}` are replaced |
 | `upload-error` | toast text for a failed upload; `{name}` is replaced |
 | `response-error` | toast text for an unreadable server answer |
+| `max-files-error` | toast text for a file beyond `max-files`; `{name}` and `{max}` are replaced |
 | `error-title` | title of the error toasts |
+
+`max-files` and `chunk-size` are numbers: written as text (`max-files: 3`, as PHP writes them), they are read as
+numbers.
 
 The kit and the bridge write no text: without a text, the error is only logged.
 
@@ -101,6 +106,9 @@ Behavior:
 - Once uploaded, the file leaves Resumable: the same file dropped again is uploaded again.
 - A file refused for its type gives the `type-error` toast with its name.
 - Single mode: a new file replaces the current one, and the previous temporary file is deleted on the server.
+- Multiple mode with `max-files`: the files beyond the room left (`max-files` less the files of the field) are refused
+  before anything is sent, each with the `max-files-error` toast; of several files dropped at once, the first ones
+  within the room are sent.
 - Remove: the file leaves the list and the value; a temporary file (`@bltmp/…`) is deleted on the server.
 - An element with `data-disabled` is left inert. Detaching removes the drop listeners of Resumable too.
 - Reset: `UploadAction.Reset` on `Channels.Upload` (`@blackcube/aurelia-kit`) for the `id` of the field (option `id`,
@@ -139,7 +147,7 @@ export class AppUpload extends AbstractUpload {}
 
 | `AbstractUpload` | Meaning |
 |---|---|
-| the options of `blak-upload` | bindables, the same names and meanings (`max-files` aside) |
+| the options of `blak-upload` | bindables, the same names and meanings |
 | `files` | two-way: `IUploadFile[]`, `{ path, originalName }` — the path `@bltmp/<finalFilename>` once uploaded |
 | `dropzone`, `browseButton` | the drop zone and the browse button of the template (`ref`) |
 | `onClickRemove(event, file)` | removes a file (its button): out of `files`, and deleted on the server while temporary |

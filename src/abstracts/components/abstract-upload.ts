@@ -22,9 +22,10 @@ enum UploadPath {
  * (dropzone, browseButton) and renders files; the drop zone takes the data-upload-show classes while a file is dragged over it,
  * its data-upload-hide classes otherwise. A file uploaded joins files (or replaces it, without multiple: the temporary
  * file it replaces is deleted on the server); a file removed (onClickRemove) leaves it, and the server while it is
- * temporary. UploadAction.Reset on Channels.Upload (for its id, or without id) and the reset of the enclosing form empty
- * it, without deleting anything on the server. The errors are danger toasts, with the texts given ({name}, {types}
- * replaced); none without text.
+ * temporary. With multiple, maxFiles (0: no limit) is the most files it holds: a file beyond is refused before
+ * anything is sent. UploadAction.Reset on Channels.Upload (for its id, or without id) and the reset of the enclosing
+ * form empty it, without deleting anything on the server. The errors are danger toasts, with the texts given ({name},
+ * {types}, {max} replaced); none without text. maxFiles and chunkSize written as text (by PHP) are read as numbers.
  */
 export abstract class AbstractUpload {
     @bindable endpoint: string = '';
@@ -33,10 +34,12 @@ export abstract class AbstractUpload {
     @bindable() deleteEndpoint: string = '';
     @bindable() accept: string = '';
     @bindable() multiple: boolean = false;
-    @bindable() chunkSize: number = 512 * 1024;
+    @bindable({ set: readNumber }) maxFiles: number = 0;
+    @bindable({ set: readNumber }) chunkSize: number = 512 * 1024;
     @bindable() typeError: string = '';
     @bindable() responseError: string = '';
     @bindable() uploadError: string = '';
+    @bindable() maxFilesError: string = '';
     @bindable() errorTitle: string = '';
     @bindable({ mode: BindingMode.twoWay }) files: IUploadFile[] = [];
 
@@ -184,9 +187,24 @@ export abstract class AbstractUpload {
     }
 
     /**
-     * Danger toast with a text given ({name}, {types} replaced); none without text.
+     * With multiple and maxFiles, the files of Resumable beyond the room left are refused, before anything is sent:
+     * Resumable adds every file of a drop before it announces the first one, and the first one sent sends them all.
      */
-    private showErrorToast(text: string, name: string = '', types: string = ''): void {
+    private refuseBeyondLimit(): void {
+        if (this.resumable !== null && this.multiple === true && this.maxFiles > 0) {
+            const room = Math.max(this.maxFiles - this.files.length, 0);
+            this.resumable.files.slice(room).forEach((refused) => {
+                this.logger.warn('Too many files', refused.fileName);
+                this.resumable?.removeFile(refused);
+                this.showErrorToast(this.maxFilesError, refused.fileName, '', String(this.maxFiles));
+            });
+        }
+    }
+
+    /**
+     * Danger toast with a text given ({name}, {types}, {max} replaced); none without text.
+     */
+    private showErrorToast(text: string, name: string = '', types: string = '', max: string = ''): void {
         if (text !== '') {
             this.ea.publish(Channels.Toaster, <IToaster>{
                 action: ToasterAction.Add,
@@ -196,7 +214,7 @@ export abstract class AbstractUpload {
                     level: UiLevel.Danger,
                     icon: UiToastIcon.Danger,
                     title: this.errorTitle,
-                    content: text.replace('{name}', name).replace('{types}', types)
+                    content: text.replace('{name}', name).replace('{types}', types).replace('{max}', max)
                 }
             });
         }
@@ -221,10 +239,12 @@ export abstract class AbstractUpload {
     };
 
     /**
-     * A file added leaves once the headers are encoded: Resumable reads them again at each chunk.
+     * A file added leaves once the headers are encoded: Resumable reads them again at each chunk. The files beyond
+     * maxFiles are refused first: out of Resumable, they do not leave.
      */
     private onFileAdded = (file: Resumable.ResumableFile): Promise<void> => {
         this.logger.debug('onFileAdded', file.fileName);
+        this.refuseBeyondLimit();
         return this.encodeHeaders().then((headers) => {
             this.headers = headers;
             this.resumable?.upload();
@@ -278,4 +298,11 @@ export abstract class AbstractUpload {
     private onFormReset = (): void => {
         this.files = [];
     };
+}
+
+/**
+ * A number option as the markup gives it: PHP writes `max-files: 3`, a text.
+ */
+function readNumber(value: unknown): number {
+    return Number(value);
 }
