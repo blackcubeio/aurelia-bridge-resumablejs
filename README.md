@@ -59,7 +59,7 @@ danger toasts, with the texts given. See [docs/blak-upload.md](docs/blak-upload.
 |---|---|
 | [`blackcube/bleet`](https://packagist.org/packages/blackcube/bleet) ([GitHub](https://github.com/blackcubeio/bleet)) | PHP: renders the `Upload` widget (`Bleet::upload()`), the markup of `blak-upload` |
 | [`blackcube/resumable`](https://packagist.org/packages/blackcube/resumable) ([GitHub](https://github.com/blackcubeio/resumable)) | PHP: the upload, preview and delete handlers, the server side |
-| [`@blackcube/nestjs-resumablejs`](https://www.npmjs.com/package/@blackcube/nestjs-resumablejs) | NestJS: the same answers from `ResumableService` |
+| [`@blackcube/nestjs-resumablejs`](https://www.npmjs.com/package/@blackcube/nestjs-resumablejs) ([GitHub](https://github.com/blackcubeio/nestjs-resumablejs)) | NestJS: the same answers from `ResumableService` |
 | [`@blackcube/aurelia-api`](https://www.npmjs.com/package/@blackcube/aurelia-api) ([GitHub](https://github.com/blackcubeio/aurelia-api)) | the headers of the requests (`encodeHeaders()`): the CSRF meta, the codecs of the application |
 | [`@blackcube/aurelia-kit`](https://www.npmjs.com/package/@blackcube/aurelia-kit) | the kit of the application: `BlakConfiguration`, the `blak-*` attributes, the channels, the toaster |
 
