@@ -7,8 +7,8 @@ import {AbstractUpload, IUploadFile} from '../abstracts/components';
  * [data-upload=preview-template], and the value in [data-upload=value]: the paths, comma separated, a change dispatched
  * at each change.
  */
-@customAttribute({ name: 'bleet-upload', defaultProperty: 'endpoint' })
-export class BleetUploadCustomAttribute extends AbstractUpload {
+@customAttribute({ name: 'blak-upload', defaultProperty: 'endpoint' })
+export class BlakUploadCustomAttribute extends AbstractUpload {
     @bindable() maxFiles: number = 1;
 
     private fileList: HTMLElement | null = null;
