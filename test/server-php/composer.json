@@ -1,0 +1,16 @@
+{
+    "name": "blackcube/aurelia-bridge-resumablejs-tests",
+    "description": "The PHP server of the tests of @blackcube/aurelia-bridge-resumablejs: the actions of blackcube/resumable under the built-in server of PHP",
+    "type": "project",
+    "license": "BSD-3-Clause",
+    "require": {
+        "php": "^8.2",
+        "blackcube/resumable": "^1.1",
+        "intervention/image": "^3.11",
+        "nyholm/psr7": "^1.8",
+        "nyholm/psr7-server": "^1.1"
+    },
+    "config": {
+        "sort-packages": true
+    }
+}
