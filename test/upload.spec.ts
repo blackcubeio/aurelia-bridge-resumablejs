@@ -66,6 +66,7 @@ function options(overrides: Record<string, string> = {}): string {
         'type-error': '{name} refused, {types} only',
         'upload-error': '{name} not uploaded',
         'response-error': '{name} unreadable',
+        'max-files-error': '{name} refused, {max} files at most',
         'error-title': 'Upload',
         ...overrides,
     };
@@ -156,6 +157,14 @@ function chunkRequestsOf(page: IMounted, name: string): URL[] {
         }
     });
     return requests;
+}
+
+/**
+ * The view-model of the attribute. Its bindable `accept`, an option of the contract, hides the `accept(visitor)` hook
+ * of the view-models Aurelia types: hence the conversion.
+ */
+function uploadOf(page: IMounted): AbstractUpload | undefined {
+    return CustomAttribute.for(page.query('[data-test=upload]'), 'blak-upload')?.viewModel as unknown as AbstractUpload | undefined;
 }
 
 /** The toasts published from now on. */
@@ -258,6 +267,104 @@ describe('blak-upload', () => {
             }).then(() => {
                 expect(namesOf(page)).toEqual(['one.png', 'two-files.png', 'one.png']);
             });
+        });
+    });
+
+    it('multiple with max-files: a file beyond the limit is refused, with the max-files-error toast, and not sent', () => {
+        return Promise.all([mount(widget({ 'multiple.bind': 'true', 'max-files': '2' })), png('limit-a.png'), png('limit-bb.png'), png('limit-ccc.png')]).then(([page, first, second, third]) => {
+            mounted = page;
+            const published = toasts(page);
+
+            drop(page, [first]);
+            return valueBecomes(page, '@bltmp/limit-a.png').then(() => {
+                drop(page, [second]);
+                return valueBecomes(page, '@bltmp/limit-a.png, @bltmp/limit-bb.png');
+            }).then(() => {
+                drop(page, [third]);
+                return vi.waitFor(() => {
+                    expect(published.length).toBe(1);
+                });
+            }).then(() => {
+                expect(published[0].toast.level).toBe(UiLevel.Danger);
+                expect(published[0].toast.content).toBe('limit-ccc.png refused, 2 files at most');
+                return settle(300);
+            }).then(() => {
+                expect(page.query<HTMLInputElement>('[data-test=value]').value).toBe('@bltmp/limit-a.png, @bltmp/limit-bb.png');
+                expect(chunkRequestsOf(page, 'limit-ccc.png')).toEqual([]);
+                return storedStatus('@bltmp/limit-ccc.png');
+            }).then((status) => {
+                expect(status).toBe(404);
+            });
+        });
+    });
+
+    it('multiple with max-files: of the files dropped at once, those beyond the room left are refused, the others sent', () => {
+        return Promise.all([
+            mount(widget({ 'multiple.bind': 'true', 'max-files': '3' })),
+            png('room-a.png'),
+            png('room-bb.png'),
+            png('room-ccc.png'),
+            png('room-dddd.png'),
+        ]).then(([page, first, second, third, fourth]) => {
+            mounted = page;
+            const published = toasts(page);
+
+            drop(page, [first]);
+            return valueBecomes(page, '@bltmp/room-a.png').then(() => {
+                drop(page, [second, third, fourth]);
+                return vi.waitFor(() => {
+                    expect(page.query<HTMLInputElement>('[data-test=value]').value.split(', ').sort()).toEqual(['@bltmp/room-a.png', '@bltmp/room-bb.png', '@bltmp/room-ccc.png']);
+                }, { timeout: 5000 });
+            }).then(() => {
+                return settle(300);
+            }).then(() => {
+                expect(published.map((message) => message.toast.content)).toEqual(['room-dddd.png refused, 3 files at most']);
+                expect(chunkRequestsOf(page, 'room-dddd.png')).toEqual([]);
+            });
+        });
+    });
+
+    it('multiple without max-files: the files dropped at once are all sent', () => {
+        return Promise.all([
+            mount(widget({ 'multiple.bind': 'true' })),
+            png('free-a.png'),
+            png('free-bb.png'),
+            png('free-ccc.png'),
+        ]).then(([page, first, second, third]) => {
+            mounted = page;
+            const published = toasts(page);
+
+            drop(page, [first, second, third]);
+            return vi.waitFor(() => {
+                expect(page.query<HTMLInputElement>('[data-test=value]').value.split(', ').sort()).toEqual(['@bltmp/free-a.png', '@bltmp/free-bb.png', '@bltmp/free-ccc.png']);
+            }, { timeout: 5000 }).then(() => {
+                expect(published).toEqual([]);
+            });
+        });
+    });
+
+    it('single mode with max-files: a new file still replaces the current one', () => {
+        return Promise.all([mount(widget({ 'max-files': '1' })), png('only-a.png'), png('only-bb.png')]).then(([page, first, second]) => {
+            mounted = page;
+            const published = toasts(page);
+
+            drop(page, [first]);
+            return valueBecomes(page, '@bltmp/only-a.png').then(() => {
+                drop(page, [second]);
+                return valueBecomes(page, '@bltmp/only-bb.png');
+            }).then(() => {
+                expect(published).toEqual([]);
+            });
+        });
+    });
+
+    it('max-files and chunk-size written as text by PHP are numbers for the attribute', () => {
+        return mount(widget({ 'chunk-size.bind': '', 'chunk-size': String(CHUNK_SIZE), 'max-files': '2' })).then((page) => {
+            mounted = page;
+            const upload = uploadOf(page);
+
+            expect(upload?.maxFiles).toBe(2);
+            expect(upload?.chunkSize).toBe(CHUNK_SIZE);
         });
     });
 
@@ -445,7 +552,7 @@ describe('blak-upload', () => {
 
     it('once detached, a file dropped is not sent and the resets are ignored: its files stay', () => {
         return Promise.all([mount(widget({}, '@bltmp/detached-kept.png')), png('detached.png')]).then(([page, file]) => {
-            const attribute = CustomAttribute.for<AbstractUpload>(page.query('[data-test=upload]'), 'blak-upload');
+            const upload = uploadOf(page);
             const dropzone = page.query('[data-test=dropzone]');
             const form = page.query<HTMLFormElement>('[data-test=form]');
             const value = page.query<HTMLInputElement>('[data-test=value]');
@@ -467,7 +574,7 @@ describe('blak-upload', () => {
                 const sent = performance.getEntriesByType('resource').filter((entry) => entry.name.includes('resumableFilename=detached.png'));
                 expect(sent).toEqual([]);
                 expect(changes).toBe(0);
-                expect(attribute?.viewModel.files).toEqual([{ path: '@bltmp/detached-kept.png', originalName: 'detached-kept.png' }]);
+                expect(upload?.files).toEqual([{ path: '@bltmp/detached-kept.png', originalName: 'detached-kept.png' }]);
             });
         });
     });
