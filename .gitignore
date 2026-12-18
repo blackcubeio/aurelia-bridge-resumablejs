@@ -1,0 +1,9 @@
+.idea
+.DS_Store
+node_modules
+dist
+package-lock.json
+*.tgz
+.vitest
+test/server-php/vendor
+test/server-php/store
