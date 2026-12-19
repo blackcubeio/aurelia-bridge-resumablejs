@@ -1,6 +1,6 @@
 # Protocol
 
-The server side is `blackcube/resumable` (PHP); `@blackcube/nodejs-resumablejs` gives the same answers from its
+The server side is `blackcube/resumable` (PHP); `@blackcube/resumablejs` gives the same answers from its
 `ResumableService` (`handleTestChunk`, `handleUploadChunk`, `deleteTmpFile`). The routes are the application's.
 
 ## The actions

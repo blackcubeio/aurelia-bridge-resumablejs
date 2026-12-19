@@ -35,7 +35,7 @@ identifier.
 | `ResumablePreviewHandler` | `GET ?name=…` (`&original=1`) | thumbnail, image, SVG or type icon; `404`, `400` |
 | `ResumableDeleteHandler` | `DELETE ?name=…` | `204`; `403` outside `@bltmp`; `400` |
 
-The final file keeps the name sent: the same name gives the same `@bltmp` path. `@blackcube/nodejs-resumablejs` gives
+The final file keeps the name sent: the same name gives the same `@bltmp` path. `@blackcube/resumablejs` gives
 the same answers (`handleTestChunk`, `handleUploadChunk`, `deleteTmpFile`).
 
 Cross origin: the chunks and the deletions carry headers, so they are preflighted; the server answers the `OPTIONS`
