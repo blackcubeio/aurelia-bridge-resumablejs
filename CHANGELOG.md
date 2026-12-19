@@ -4,6 +4,13 @@ All notable changes to this project will be documented in this file.
 
 ## [Unreleased]
 
+## [1.0.1] - 2026-12-19
+
+### Fixed
+
+- The server side in Node is `@blackcube/nodejs-resumablejs`.
+- Related packages: the server-side counterparts only.
+
 ## [1.0.0] - 2026-12-18
 
 Initial release, published as `@blackcube/aurelia-bridge-resumablejs`.
