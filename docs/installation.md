@@ -35,4 +35,4 @@ bridge, the PHP widget does not change.
 ## Server side
 
 The application routes the three actions of `blackcube/resumable` — upload, preview, delete — and gives their URLs to
-`Bleet::upload()`. See [protocol.md](protocol.md). On Node, `@blackcube/nodejs-resumablejs` gives the same answers.
+`Bleet::upload()`. See [protocol.md](protocol.md). On Node, `@blackcube/resumablejs` gives the same answers.
