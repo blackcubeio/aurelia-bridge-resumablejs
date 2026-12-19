@@ -59,7 +59,7 @@ danger toasts, with the texts given. See [docs/blak-upload.md](docs/blak-upload.
 |---|---|
 | [`blackcube/bleet`](https://packagist.org/packages/blackcube/bleet) ([GitHub](https://github.com/blackcubeio/bleet)) | PHP: renders the `Upload` widget (`Bleet::upload()`), the markup of `blak-upload` |
 | [`blackcube/resumable`](https://packagist.org/packages/blackcube/resumable) ([GitHub](https://github.com/blackcubeio/resumable)) | PHP: the upload, preview and delete handlers, the server side |
-| [`@blackcube/nodejs-resumablejs`](https://www.npmjs.com/package/@blackcube/nodejs-resumablejs) ([GitHub](https://github.com/blackcubeio/nodejs-resumablejs)) | Node: the same answers from `ResumableService` |
+| [`@blackcube/resumablejs`](https://www.npmjs.com/package/@blackcube/resumablejs) ([GitHub](https://github.com/blackcubeio/nodejs-resumablejs)) | Node: the same answers from `ResumableService` |
 
 ## Tests
 
