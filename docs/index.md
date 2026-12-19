@@ -31,7 +31,7 @@ Four parts, each owned by one side:
   `data-upload`, the preview template is the PHP widget's.
 - **The upload** — Resumable.js, the chunks, the headers of `@blackcube/aurelia-api` and the CSRF token of the form;
   the list, the value, the deletions, the resets, the error toasts.
-- **The server** — `blackcube/resumable` (PHP) or `@blackcube/nestjs-resumablejs`: the chunks, the previews, the
+- **The server** — `blackcube/resumable` (PHP) or `@blackcube/nodejs-resumablejs`: the chunks, the previews, the
   deletions, in the temporary store `@bltmp`.
 - **The styles** — the classes of the markup; the drop zone takes its `data-upload-show` classes while a file is
   dragged over it.

@@ -2,7 +2,7 @@
 
 **Role:** the upload bridge of an Aurelia 2 application. `AbstractUpload` holds the behavior without markup: Resumable.js
 sends each file dropped or picked in chunks to the upload endpoint (`blackcube/resumable` or
-`@blackcube/nestjs-resumablejs`), with the headers of `@blackcube/aurelia-api` and the CSRF token of the form; the file
+`@blackcube/nodejs-resumablejs`), with the headers of `@blackcube/aurelia-api` and the CSRF token of the form; the file
 uploaded joins `files` as `@bltmp/<finalFilename>`; removals and replacements delete the temporary file on the server;
 errors are danger toasts of `@blackcube/aurelia-kit`. The `blak-upload` attribute extends it on the markup of the PHP
 `Upload` widget (`blackcube/bleet`): the list rendered from the template of the markup, the value written to the hidden
@@ -19,7 +19,7 @@ input. A SPA extends `AbstractUpload` with an element of its own.
 | Base class | `AbstractUpload`, its bindables (`src/abstracts/components/abstract-upload.ts:31-44`) |
 | Type | `IUploadFile { path, originalName }` (`abstract-upload.ts:9-12`) |
 | Requires | peers `@blackcube/aurelia-api` `^1.0.0`, `@blackcube/aurelia-kit` `^1.0.0`, `aurelia` `^2.0.0-rc.2`, `resumablejs` `^1.1.0` (`package.json:42-47`) |
-| Server side | `blackcube/resumable` (upload, preview, delete handlers) or `@blackcube/nestjs-resumablejs`; `blackcube/bleet` (`Bleet::upload()`) renders the markup |
+| Server side | `blackcube/resumable` (upload, preview, delete handlers) or `@blackcube/nodejs-resumablejs`; `blackcube/bleet` (`Bleet::upload()`) renders the markup |
 | License | BSD-3-Clause |
 
 ## Rules
