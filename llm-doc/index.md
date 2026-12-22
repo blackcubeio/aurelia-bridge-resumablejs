@@ -18,7 +18,7 @@ input. A SPA extends `AbstractUpload` with an element of its own.
 | Attribute | `blak-upload`, default property `endpoint` (`src/attributes/upload.ts:10`) |
 | Base class | `AbstractUpload`, its bindables (`src/abstracts/components/abstract-upload.ts:31-44`) |
 | Type | `IUploadFile { path, originalName }` (`abstract-upload.ts:9-12`) |
-| Requires | peers `@blackcube/aurelia-api` `^1.0.0`, `@blackcube/aurelia-kit` `^1.0.0`, `aurelia` `^2.0.0-rc.2`, `resumablejs` `^1.1.0` (`package.json:42-47`) |
+| Requires | peers `@blackcube/aurelia-api` `^2.0.0`, `@blackcube/aurelia-kit` `^2.0.0`, `aurelia` `^2.0.0-rc.2`, `resumablejs` `^1.1.0` (`package.json:42-47`) |
 | Server side | `blackcube/resumable` (upload, preview, delete handlers) or `@blackcube/resumablejs`; `blackcube/bleet` (`Bleet::upload()`) renders the markup |
 | License | BSD-3-Clause |
 
