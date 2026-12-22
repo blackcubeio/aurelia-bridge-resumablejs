@@ -26,7 +26,7 @@ All notable changes to this project will be documented in this file.
 Initial release, published as `@blackcube/aurelia-bridge-resumablejs`.
 
 - `AbstractUpload`, the behavior without markup: Resumable.js sends each file in chunks to `blackcube/resumable` (or
-  `@blackcube/nestjs-resumablejs`) with the headers of `@blackcube/aurelia-api` and the CSRF token of the form; the
+  `@blackcube/resumablejs`) with the headers of `@blackcube/aurelia-api` and the CSRF token of the form; the
   file uploaded joins `files` as `@bltmp/<name>`; a removal or a replacement deletes the temporary file on the server;
   `UploadAction.Reset` on `Channels.Upload` and the reset of the form empty the field; the errors are danger toasts of
   `@blackcube/aurelia-kit`, with the texts given.
