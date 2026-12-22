@@ -4,6 +4,10 @@ All notable changes to this project will be documented in this file.
 
 ## [Unreleased]
 
+## [2.0.0] - 2026-12-22
+
+- The peer dependencies `@blackcube/aurelia-api` and `@blackcube/aurelia-kit` are `^2.0.0`.
+
 ## [1.0.2] - 2026-12-19
 
 ### Fixed
