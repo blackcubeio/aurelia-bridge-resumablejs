@@ -40,8 +40,8 @@
         "vitest": "^5.1.2"
     },
     "peerDependencies": {
-        "@blackcube/aurelia-api": "^2.0.0",
-        "@blackcube/aurelia-kit": "^2.0.0",
+        "@blackcube/aurelia-api": "^2.0",
+        "@blackcube/aurelia-kit": "^2.0",
         "aurelia": "^2.0.0-rc.2",
         "resumablejs": "^1.1.0"
     },
