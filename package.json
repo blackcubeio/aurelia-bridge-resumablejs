@@ -1,6 +1,6 @@
 {
     "name": "@blackcube/aurelia-bridge-resumablejs",
-    "version": "2.0.0",
+    "version": "2.0.1",
     "description": "Blackcube Aurelia 2 bridge for Resumable.js: the blak-upload attribute, server side in blackcube/resumable",
     "author": "Philippe Gaultier <philippe@blackcube.io>",
     "license": "BSD-3-Clause",
@@ -51,5 +51,13 @@
         "prebuild": "npm run clean",
         "build:watch": "vite build --watch",
         "test": "vitest run"
-    }
+    },
+    "keywords": [
+        "aurelia",
+        "aurelia2",
+        "upload",
+        "resumable",
+        "chunks",
+        "resumablejs"
+    ]
 }
