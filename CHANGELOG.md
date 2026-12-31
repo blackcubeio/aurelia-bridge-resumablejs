@@ -4,6 +4,12 @@ All notable changes to this project will be documented in this file.
 
 ## [Unreleased]
 
+## [2.0.1] - 2026-12-31
+
+- `package.json` declares its keywords: `aurelia`, `aurelia2`, `upload`, `resumable`, `chunks`, `resumablejs`.
+- The peer dependencies `@blackcube/aurelia-api` and `@blackcube/aurelia-kit` are required in `^2.0`.
+- The documentation names the Node server package, `@blackcube/resumablejs`.
+
 ## [2.0.0] - 2026-12-22
 
 - The peer dependencies `@blackcube/aurelia-api` and `@blackcube/aurelia-kit` are `^2.0.0`.
