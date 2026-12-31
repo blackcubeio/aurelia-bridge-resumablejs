@@ -18,7 +18,7 @@ enum UploadPath {
 
 /**
  * The fundamentals of a Resumable.js upload, without markup — the server side is blackcube/resumable (PHP) or
- * @blackcube/nestjs-resumablejs. The element or the attribute that extends it gives the drop zone and the browse button
+ * @blackcube/resumablejs. The element or the attribute that extends it gives the drop zone and the browse button
  * (dropzone, browseButton) and renders files; the drop zone takes the data-upload-show classes while a file is dragged over it,
  * its data-upload-hide classes otherwise. A file uploaded joins files (or replaces it, without multiple: the temporary
  * file it replaces is deleted on the server); a file removed (onClickRemove) leaves it, and the server while it is

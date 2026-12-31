@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "57f7343af19406249bae7ff179218893",
+    "content-hash": "a947847beae319026c59ead443308ddf",
     "packages": [
         {
             "name": "blackcube/fileprovider",
@@ -155,16 +155,16 @@
         },
         {
             "name": "blackcube/resumable",
-            "version": "1.1.0",
+            "version": "2.0.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/blackcubeio/resumable.git",
-                "reference": "8275c46e1c5c2720a82353e9ecafa6a63d12c5cb"
+                "reference": "e7fa3cfcbc9270b0ba8ceb722df1154f4fbb1797"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/blackcubeio/resumable/zipball/8275c46e1c5c2720a82353e9ecafa6a63d12c5cb",
-                "reference": "8275c46e1c5c2720a82353e9ecafa6a63d12c5cb",
+                "url": "https://api.github.com/repos/blackcubeio/resumable/zipball/e7fa3cfcbc9270b0ba8ceb722df1154f4fbb1797",
+                "reference": "e7fa3cfcbc9270b0ba8ceb722df1154f4fbb1797",
                 "shasum": ""
             },
             "require": {
@@ -184,10 +184,10 @@
                 "codeception/module-filesystem": "^3.0",
                 "codeception/module-phpbrowser": "^4.1",
                 "codeception/module-rest": "^3.4",
+                "httpsoft/http-message": "^1.1",
+                "httpsoft/http-server-request": "^1.1",
                 "intervention/image": "^3.11 || ^4.3",
                 "league/flysystem-aws-s3-v3": "^3.35",
-                "nyholm/psr7": "^1.8",
-                "nyholm/psr7-server": "^1.1",
                 "phpcompatibility/php-compatibility": "^9.3",
                 "vlucas/phpdotenv": "^5.8"
             },
@@ -198,7 +198,7 @@
             "type": "library",
             "extra": {
                 "branch-alias": {
-                    "dev-devel": "1.x-dev"
+                    "dev-devel": "2.x-dev"
                 },
                 "config-plugin-file": "config/configuration.php"
             },
@@ -230,7 +230,7 @@
                 "issues": "https://github.com/blackcubeio/resumable/issues",
                 "source": "https://github.com/blackcubeio/resumable"
             },
-            "time": "2026-12-02T18:18:03+00:00"
+            "time": "2026-12-22T18:35:48+00:00"
         },
         {
             "name": "intervention/gif",
